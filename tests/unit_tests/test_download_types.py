@@ -81,6 +81,18 @@ def test_esp32_skip_bootloader_tree_offers_no_factory_entry(tmp_path: Path) -> N
     assert files == ["firmware.factory.bin", "firmware.ota.bin"]
 
 
+def test_esp32_offers_the_zigbee_image_when_it_was_built(tmp_path: Path) -> None:
+    """The Zigbee OTA file is offered only when the build wrote one."""
+    storage = _wizard_storage()
+    storage.firmware_bin_path = tmp_path / "firmware.bin"
+    (tmp_path / "firmware.zigbee.ota").touch()
+
+    entry = _download_types("esp32", storage)[-1]
+
+    assert entry["file"] == "firmware.zigbee.ota"
+    assert entry["download"] == "test_device.zigbee.ota"
+
+
 def _nrf52_files(tmp_path: Path, *built: str) -> list[str]:
     """The files nrf52 offers for a build directory holding *built*."""
     (tmp_path / "zephyr").mkdir()
