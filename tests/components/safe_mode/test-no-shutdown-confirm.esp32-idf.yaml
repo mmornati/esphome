@@ -9,3 +9,10 @@ safe_mode:
 
 ota:
   - platform: esphome
+
+# Another component can hold back the confirmation until it has its own proof of a good boot.
+esphome:
+  on_boot:
+    - lambda: |-
+        id(safe_mode_1).hold_app_confirmation();
+        id(safe_mode_1).release_app_confirmation();
